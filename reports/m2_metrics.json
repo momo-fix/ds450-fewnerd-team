@@ -1,0 +1,67 @@
+{
+  "model": "First-Order HMM + Viterbi",
+  "best_alpha": 0.1,
+  "test_sentences": 37648,
+  "token_level_entity_micro": {
+    "precision": 0.688,
+    "recall": 0.6877,
+    "f1": 0.6878
+  },
+  "token_level_entity_macro_f1": 0.6478,
+  "strict_span_micro": {
+    "precision": 0.6266,
+    "recall": 0.5747,
+    "f1": 0.5995
+  },
+  "strict_span_macro_f1": 0.5164,
+  "per_class_span": {
+    "Art": {
+      "precision": 0.4117,
+      "recall": 0.3223,
+      "f1": 0.3616,
+      "support": 4064
+    },
+    "Building": {
+      "precision": 0.5509,
+      "recall": 0.4905,
+      "f1": 0.519,
+      "support": 5007
+    },
+    "Event": {
+      "precision": 0.5136,
+      "recall": 0.4727,
+      "f1": 0.4923,
+      "support": 4104
+    },
+    "Location": {
+      "precision": 0.7136,
+      "recall": 0.7083,
+      "f1": 0.7109,
+      "support": 27235
+    },
+    "Organization": {
+      "precision": 0.5472,
+      "recall": 0.4728,
+      "f1": 0.5073,
+      "support": 19078
+    },
+    "Other": {
+      "precision": 0.4897,
+      "recall": 0.3398,
+      "f1": 0.4012,
+      "support": 9558
+    },
+    "Person": {
+      "precision": 0.7145,
+      "recall": 0.7508,
+      "f1": 0.7322,
+      "support": 21565
+    },
+    "Product": {
+      "precision": 0.4791,
+      "recall": 0.3534,
+      "f1": 0.4068,
+      "support": 6231
+    }
+  }
+}
