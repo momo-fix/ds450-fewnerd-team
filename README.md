@@ -94,6 +94,12 @@ cross-entropy (padding ignored), Adam (lr=1e-3), batch size 64, up to 15 epochs 
 summary, and a per-token table with confidence (BiLSTM: softmax probability; HMM: forward-backward
 posterior). Empty, non-alphabetic and over-long (>512 tokens) inputs are handled with messages,
 and missing model files show "Model not found. Please run training first."
+### App Screenshot
+
+The example below shows how both models identify and
+classify named entities in the same sentence.
+
+![HMM and BiLSTM Comparison](reports/app_screenshot.webp)
 ## Challenges
 
 - Converting the original entity labels into BIO format.
