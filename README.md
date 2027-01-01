@@ -7,14 +7,20 @@ DS 450 – Natural Language Processing (JUST)
 - Mahmoud Allobani
 - Rashed Hlalat
 - Firas Mohidat
-## Task
-Named Entity Recognition (sequence labeling) on the **Few-NERD** supervised split using the
-8 coarse entity types — Art, Building, Event, Location, Organization, Other, Person, Product —
-plus `O`, encoded with **BIO** tags (17 tags). We compare:
+## Project Overview
 
-1. **Baseline:** First-order Hidden Markov Model with Viterbi decoding (Laplace alpha tuned on validation).
-2. **Neural model:** 2-layer Bidirectional LSTM tagger trained from scratch (hyperparameters tuned on validation, early stopping).
+In this project, we worked on Named Entity Recognition (NER)
+using the Few-NERD dataset.
 
+We used the 8 coarse entity types and converted the original
+labels into BIO format, resulting in 17 tags including O.
+
+We implemented two models:
+- Hidden Markov Model (HMM) with Viterbi decoding as our baseline.
+- Bidirectional LSTM (BiLSTM) trained from scratch.
+
+Our goal was to compare the performance of a traditional
+statistical model with a neural network on the same dataset.
 No large language models are used anywhere in the pipeline.
 
 ## Dataset
