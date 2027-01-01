@@ -1,5 +1,5 @@
-﻿"""
-Evaluation and Error Analysis for DS 450 Milestone 2 (HMM Baseline).
+"""
+Evaluation and Error Analysis for DS 450 Milestones 2-3 (HMM Baseline vs. BiLSTM).
 Loads the trained HMM parameters, evaluates once on the held-out test set,
 computes strict entity-span and token-level metrics, generates a 9x9 confusion
 matrix and per-class F1 chart in reports/, and extracts categorized error examples.
@@ -143,7 +143,8 @@ def strip_bio(tag: str) -> str:
     return "O" if tag == "O" else tag.split("-", 1)[1]
 
 
-def plot_confusion_matrix(y_true_flat: list[str], y_pred_flat: list[str], out_path: str) -> None:
+def plot_confusion_matrix(y_true_flat: list[str], y_pred_flat: list[str], out_path: str,
+                          title: str = "HMM Baseline: Normalized 9x9 Entity Confusion Matrix (Test Set)") -> None:
     """Generate and save a row-normalized 9x9 coarse category confusion matrix."""
     cm = confusion_matrix(y_true_flat, y_pred_flat, labels=ENTITY_CATEGORIES)
     cm_norm = cm.astype(np.float64) / np.maximum(cm.sum(axis=1, keepdims=True), 1)
@@ -158,7 +159,7 @@ def plot_confusion_matrix(y_true_flat: list[str], y_pred_flat: list[str], out_pa
     ax.set_yticklabels(ENTITY_CATEGORIES, fontsize=10)
     ax.set_xlabel("Predicted Entity Category", fontsize=11, fontweight="bold")
     ax.set_ylabel("True Entity Category", fontsize=11, fontweight="bold")
-    ax.set_title("HMM Baseline: Normalized 9x9 Entity Confusion Matrix (Test Set)", fontsize=12, fontweight="bold")
+    ax.set_title(title, fontsize=12, fontweight="bold")
 
     for i in range(len(ENTITY_CATEGORIES)):
         for j in range(len(ENTITY_CATEGORIES)):
@@ -194,7 +195,8 @@ def plot_per_class_f1(per_class_span: dict, out_path: str) -> None:
     plt.close(fig)
 
 
-def collect_error_examples(test_rows: list[dict], pred_seqs: list[list[str]], out_path: str) -> None:
+def collect_error_examples(test_rows: list[dict], pred_seqs: list[list[str]], out_path: str,
+                           title: str = "Milestone 2 Error Analysis: HMM Baseline on Few-NERD Test Set") -> None:
     """Extract 15 concrete categorized error examples for the Milestone 2 error analysis."""
     categories = defaultdict(list)
 
@@ -254,7 +256,7 @@ def collect_error_examples(test_rows: list[dict], pred_seqs: list[list[str]], ou
             break
 
     with open(out_path, "w", encoding="utf-8") as f:
-        f.write("# Milestone 2 Error Analysis: HMM Baseline on Few-NERD Test Set\n\n")
+        f.write(f"# {title}\n\n")
         for cat_name in sorted(categories.keys()):
             f.write(f"## {cat_name}\n\n")
             for sent_id, toks, t_tags, p_tags, note in categories[cat_name]:
@@ -264,9 +266,85 @@ def collect_error_examples(test_rows: list[dict], pred_seqs: list[list[str]], ou
                 f.write(f"  - **Pred BIO:** `{' '.join(p_tags)}`\n\n")
 
 
+
+def compute_all_metrics(true_bio_seqs: list[list[str]], pred_bio_seqs: list[list[str]]) -> dict:
+    """Compute token-level (coarse, non-O) and strict span metrics for one model."""
+    span_metrics = compute_span_metrics(true_bio_seqs, pred_bio_seqs)
+    y_true_coarse = [strip_bio(t) for seq in true_bio_seqs for t in seq]
+    y_pred_coarse = [strip_bio(t) for seq in pred_bio_seqs for t in seq]
+    ent_labels = ENTITY_CATEGORIES[1:]
+    tok_p, tok_r, tok_f1, _ = precision_recall_fscore_support(
+        y_true_coarse, y_pred_coarse, labels=ent_labels, average="micro", zero_division=0
+    )
+    _, _, tok_macro_f1, _ = precision_recall_fscore_support(
+        y_true_coarse, y_pred_coarse, labels=ent_labels, average="macro", zero_division=0
+    )
+    return {
+        "token_level_entity_micro": {
+            "precision": round(float(tok_p), 4),
+            "recall": round(float(tok_r), 4),
+            "f1": round(float(tok_f1), 4),
+        },
+        "token_level_entity_macro_f1": round(float(tok_macro_f1), 4),
+        **span_metrics,
+        "_flat": (y_true_coarse, y_pred_coarse),
+    }
+
+
+def run_bilstm(test_rows: list[dict], model_path: str = "models/bilstm_ner.pt") -> list[list[str]] | None:
+    """Load the saved BiLSTM checkpoint and predict BIO tags for the test set (None if unavailable)."""
+    if not os.path.exists(model_path):
+        print(f"   WARNING: {model_path} not found - run `python src/train_neural.py` first. Skipping BiLSTM.", flush=True)
+        return None
+    import torch
+    from train_neural import BiLSTMTagger, map_token, predict
+
+    ckpt = torch.load(model_path, map_location="cpu", weights_only=False)
+    hp = ckpt["hyperparams"]
+    model = BiLSTMTagger(hp["vocab_size"], hp["num_tags"], hp["embedding_dim"], hp["hidden_dim"],
+                         hp["num_layers"], hp["dropout"])
+    model.load_state_dict(ckpt["state_dict"])
+    id2tag = {int(k): v for k, v in ckpt["id2tag"].items()}
+    seqs = [[map_token(t, ckpt["token2id"]) for t in row["mapped_tokens"]] for row in test_rows]
+    preds, _ = predict(model, seqs)
+    return [[id2tag[i] for i in seq] for seq in preds]
+
+
+def plot_model_comparison(hmm_pc: dict, bilstm_pc: dict, out_path: str) -> None:
+    """Save a grouped bar chart of per-class strict span F1 for HMM vs. BiLSTM."""
+    cats = ENTITY_CATEGORIES[1:]
+    x = np.arange(len(cats))
+    w = 0.38
+    fig, ax = plt.subplots(figsize=(10, 5))
+    ax.bar(x - w / 2, [hmm_pc[c]["f1"] for c in cats], w, label="HMM Baseline", color="#a0aec0")
+    ax.bar(x + w / 2, [bilstm_pc[c]["f1"] for c in cats], w, label="BiLSTM", color="#2b6cb0")
+    ax.set_xticks(x)
+    ax.set_xticklabels(cats, rotation=20)
+    ax.set_ylim(0, 1.0)
+    ax.set_ylabel("Strict Entity-Span F1", fontweight="bold")
+    ax.set_title("HMM vs. BiLSTM: Per-Class Strict Span F1 (Test Set)", fontweight="bold")
+    ax.grid(axis="y", linestyle="--", alpha=0.5)
+    ax.legend()
+    plt.tight_layout()
+    plt.savefig(out_path, dpi=220)
+    plt.close(fig)
+
+
+def summary_row(m: dict) -> dict:
+    """Extract the headline comparison numbers from a metrics dict."""
+    return {
+        "token_micro_f1": m["token_level_entity_micro"]["f1"],
+        "span_micro_f1": m["strict_span_micro"]["f1"],
+        "span_macro_f1": m["strict_span_macro_f1"],
+    }
+
+
 def main() -> None:
-    """Run single-pass evaluation on held-out test split and save all report outputs."""
+    """Evaluate HMM and BiLSTM once on the held-out test split and save all report outputs."""
     os.makedirs("reports", exist_ok=True)
+    for path in ("data/processed/metadata.json", "data/processed/test.jsonl", "models/hmm_baseline.npz"):
+        if not os.path.exists(path):
+            raise SystemExit(f"ERROR: {path} not found. Run preprocess.py and train_baseline.py first.")
 
     with open("data/processed/metadata.json", "r", encoding="utf-8") as f:
         meta = json.load(f)
@@ -275,62 +353,55 @@ def main() -> None:
     unk_id = token2id["<UNK>"]
 
     model_data = np.load("models/hmm_baseline.npz")
-    log_init = model_data["log_init"]
-    log_trans = model_data["log_trans"]
-    log_emit = model_data["log_emit"]
+    log_init, log_trans, log_emit = model_data["log_init"], model_data["log_trans"], model_data["log_emit"]
     alpha = float(model_data["alpha"][0])
 
-    print("1. Loading held-out test set and running Viterbi decoding...", flush=True)
+    print("1. Loading held-out test set and running HMM Viterbi decoding...", flush=True)
     test_rows = load_jsonl("data/processed/test.jsonl")
     X_test = [[token2id.get(tok, unk_id) for tok in row["mapped_tokens"]] for row in test_rows]
     true_bio_seqs = [row["bio_tags"] for row in test_rows]
+    hmm_pred = [[id2tag[t] for t in viterbi_decode(seq, log_init, log_trans, log_emit)] for seq in X_test]
 
-    pred_id_seqs = [viterbi_decode(seq, log_init, log_trans, log_emit) for seq in X_test]
-    pred_bio_seqs = [[id2tag[tid] for tid in seq] for seq in pred_id_seqs]
-
-    print("2. Computing strict entity-span and token-level metrics...", flush=True)
-    span_metrics = compute_span_metrics(true_bio_seqs, pred_bio_seqs)
-
-    y_true_coarse = [strip_bio(t) for seq in true_bio_seqs for t in seq]
-    y_pred_coarse = [strip_bio(t) for seq in pred_bio_seqs for t in seq]
-
-    ent_labels = ENTITY_CATEGORIES[1:]
-    tok_p, tok_r, tok_f1, _ = precision_recall_fscore_support(
-        y_true_coarse, y_pred_coarse, labels=ent_labels, average="micro", zero_division=0
-    )
-    _, _, tok_macro_f1, _ = precision_recall_fscore_support(
-        y_true_coarse, y_pred_coarse, labels=ent_labels, average="macro", zero_division=0
-    )
-
-    metrics_summary = {
-        "model": "First-Order HMM + Viterbi",
-        "best_alpha": alpha,
-        "test_sentences": len(test_rows),
-        "token_level_entity_micro": {
-            "precision": round(float(tok_p), 4),
-            "recall": round(float(tok_r), 4),
-            "f1": round(float(tok_f1), 4),
-        },
-        "token_level_entity_macro_f1": round(float(tok_macro_f1), 4),
-        **span_metrics,
-    }
-
+    print("2. Computing HMM metrics and Milestone 2 reports...", flush=True)
+    hmm_m = compute_all_metrics(true_bio_seqs, hmm_pred)
+    yt, yp = hmm_m.pop("_flat")
+    hmm_summary = {"model": "First-Order HMM + Viterbi", "best_alpha": alpha, "test_sentences": len(test_rows), **hmm_m}
     with open("reports/m2_metrics.json", "w", encoding="utf-8") as f:
-        json.dump(metrics_summary, f, indent=2)
+        json.dump(hmm_summary, f, indent=2)
+    plot_confusion_matrix(yt, yp, "reports/m2_confusion_matrix.png")
+    plot_per_class_f1(hmm_m["per_class_span"], "reports/m2_per_class_f1.png")
+    collect_error_examples(test_rows, hmm_pred, "reports/m2_error_analysis.md")
 
-    print("3. Generating 9x9 confusion matrix, per-class F1 chart, and error examples...", flush=True)
-    plot_confusion_matrix(y_true_coarse, y_pred_coarse, "reports/m2_confusion_matrix.png")
-    plot_per_class_f1(span_metrics["per_class_span"], "reports/m2_per_class_f1.png")
-    collect_error_examples(test_rows, pred_bio_seqs, "reports/m2_error_analysis.md")
+    print("3. Running BiLSTM inference on the same test set...", flush=True)
+    bilstm_pred = run_bilstm(test_rows)
+    comparison = {"HMM": summary_row(hmm_m)}
+    full = {"hmm": hmm_summary}
+    if bilstm_pred is not None:
+        bi_m = compute_all_metrics(true_bio_seqs, bilstm_pred)
+        byt, byp = bi_m.pop("_flat")
+        comparison["BiLSTM"] = summary_row(bi_m)
+        full["bilstm"] = {"model": "2-layer BiLSTM", "test_sentences": len(test_rows), **bi_m}
+        plot_confusion_matrix(byt, byp, "reports/m3_bilstm_confusion_matrix.png",
+                              title="BiLSTM: Normalized 9x9 Entity Confusion Matrix (Test Set)")
+        plot_model_comparison(hmm_m["per_class_span"], bi_m["per_class_span"], "reports/m3_model_comparison.png")
+        collect_error_examples(test_rows, bilstm_pred, "reports/m3_bilstm_errors.md",
+                               title="Milestone 3 Error Analysis: BiLSTM on Few-NERD Test Set")
 
-    print("\n=== HELD-OUT TEST SET RESULTS (HMM BASELINE) ===", flush=True)
-    print(f"Token-Level Entity Micro-F1: {tok_f1:.4f} (P={tok_p:.4f}, R={tok_r:.4f})", flush=True)
-    print(f"Strict Span Micro-F1:        {span_metrics['strict_span_micro']['f1']:.4f} "
-          f"(P={span_metrics['strict_span_micro']['precision']:.4f}, R={span_metrics['strict_span_micro']['recall']:.4f})", flush=True)
-    print(f"Strict Span Macro-F1:        {span_metrics['strict_span_macro_f1']:.4f}", flush=True)
+    with open("reports/m3_comparison.json", "w", encoding="utf-8") as f:
+        json.dump(comparison, f, indent=2)
+    with open("reports/m3_metrics.json", "w", encoding="utf-8") as f:
+        json.dump(full, f, indent=2)
+
+    print("\n=== HELD-OUT TEST SET COMPARISON ===", flush=True)
+    print(f"{'Model':<8} {'Token micro-F1':>15} {'Span micro-F1':>14} {'Span macro-F1':>14}", flush=True)
+    for name, row in comparison.items():
+        print(f"{name:<8} {row['token_micro_f1']:>15.4f} {row['span_micro_f1']:>14.4f} {row['span_macro_f1']:>14.4f}", flush=True)
     print("\nPer-Class Strict Span F1:", flush=True)
-    for cat, vals in span_metrics["per_class_span"].items():
-        print(f"  {cat:<13} P={vals['precision']:.4f}  R={vals['recall']:.4f}  F1={vals['f1']:.4f}  (n={vals['support']})", flush=True)
+    for cat in ENTITY_CATEGORIES[1:]:
+        line = f"  {cat:<13} HMM={hmm_m['per_class_span'][cat]['f1']:.4f}"
+        if "bilstm" in full:
+            line += f"  BiLSTM={full['bilstm']['per_class_span'][cat]['f1']:.4f}"
+        print(line, flush=True)
 
 
 if __name__ == "__main__":
