@@ -1,9 +1,23 @@
-# AI Use Disclosure
+AI Use Disclosure
 
-- **Tools Used:** Gemini (conversational AI assistant).
-- **Scope of Assistance:** Used in a limited, supportive capacity for conceptual understanding (such as clarifying IO-to-BIO tag conversion, Viterbi decoding in log-space, and strict span vs. token-level F1 metrics) and outlining the high-level modular file structure (`preprocess.py`, `train_baseline.py`, `evaluate.py`).
-- **Team Ownership & Verification:** All core implementation logic, training, hyperparameter tuning, test evaluation, error analysis, and report writing were completed, executed, and verified directly by the team members on the `DFKI-SLT/few-nerd` dataset.
-## Milestone 3
-- **Scope of Assistance:** AI assistants were used for conceptual guidance on the BiLSTM tagger architecture (packed sequences, padding with `ignore_index=-100`, early stopping), on Streamlit app design (caching, HTML entity highlighting, input validation), and for help structuring and proofreading the final report and README.
-- **No LLMs in the pipeline:** The NER system itself uses only a classical HMM and a BiLSTM trained from scratch; no large language model is used for training, inference, or evaluation.
-- **Team Ownership & Verification:** The team reviewed, ran, and verified all code, training runs, test-set metrics, and report content.
+We used Gemini during the project to help us understand some topics and solve questions we had while working.
+
+We used it for:
+
+Understanding how IO tags are converted to BIO tags.
+
+Understanding how the HMM works, especially Viterbi decoding.
+
+Understanding evaluation metrics, including token-level and span-level F1.
+
+Getting help with organizing the project files and code.
+
+Understanding parts of the BiLSTM model, such as padding, packed sequences, and early stopping.
+
+Getting guidance while working on the Streamlit application.
+
+The implementation, experiments, model training, evaluation, and analysis were carried out by our team. We also checked the code and results ourselves.
+
+The project uses an HMM and a BiLSTM trained on the Few-NERD dataset. We did not use an LLM as part of the actual NER system.
+
+We reviewed the AI suggestions and made our own decisions about what to use in the project.
