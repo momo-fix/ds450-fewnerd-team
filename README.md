@@ -98,8 +98,8 @@ and missing model files show "Model not found. Please run training first."
 
 The example below shows how both models identify and
 classify named entities in the same sentence.
+<img width="2012" height="1070" alt="image" src="https://github.com/user-attachments/assets/9864ee4c-8ab8-40aa-8a7f-9cc76285d0ef" />
 
-![HMM and BiLSTM Comparison](reports/app_screenshot.webp)
 ## Challenges
 
 - Converting the original entity labels into BIO format.
