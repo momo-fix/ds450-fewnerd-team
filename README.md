@@ -24,10 +24,18 @@ statistical model with a neural network on the same dataset.
 No large language models are used anywhere in the pipeline.
 
 ## Dataset
-- **Source:** [`DFKI-SLT/few-nerd`](https://huggingface.co/datasets/DFKI-SLT/few-nerd), `supervised` config, via Hugging Face `datasets`
-- **License:** CC BY-SA 4.0 (dataset); this repository's code is for academic use
-- Official train / validation / test splits; raw data is downloaded by `src/preprocess.py` (not committed).
 
+We used the supervised split of Few-NERD available on
+Hugging Face.
+
+- Dataset: DFKI-SLT/few-nerd
+- Configuration: supervised
+- License: CC BY-SA 4.0
+
+We kept the original train, validation and test splits.
+
+The dataset is downloaded automatically when running
+preprocess.py.
 ## Folder Structure
 ```
 ds450-fewnerd-team/
