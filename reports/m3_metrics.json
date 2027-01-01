@@ -1,0 +1,135 @@
+{
+  "hmm": {
+    "model": "First-Order HMM + Viterbi",
+    "best_alpha": 0.1,
+    "test_sentences": 37648,
+    "token_level_entity_micro": {
+      "precision": 0.688,
+      "recall": 0.6877,
+      "f1": 0.6878
+    },
+    "token_level_entity_macro_f1": 0.6478,
+    "strict_span_micro": {
+      "precision": 0.6266,
+      "recall": 0.5747,
+      "f1": 0.5995
+    },
+    "strict_span_macro_f1": 0.5164,
+    "per_class_span": {
+      "Art": {
+        "precision": 0.4117,
+        "recall": 0.3223,
+        "f1": 0.3616,
+        "support": 4064
+      },
+      "Building": {
+        "precision": 0.5509,
+        "recall": 0.4905,
+        "f1": 0.519,
+        "support": 5007
+      },
+      "Event": {
+        "precision": 0.5136,
+        "recall": 0.4727,
+        "f1": 0.4923,
+        "support": 4104
+      },
+      "Location": {
+        "precision": 0.7136,
+        "recall": 0.7083,
+        "f1": 0.7109,
+        "support": 27235
+      },
+      "Organization": {
+        "precision": 0.5472,
+        "recall": 0.4728,
+        "f1": 0.5073,
+        "support": 19078
+      },
+      "Other": {
+        "precision": 0.4897,
+        "recall": 0.3398,
+        "f1": 0.4012,
+        "support": 9558
+      },
+      "Person": {
+        "precision": 0.7145,
+        "recall": 0.7508,
+        "f1": 0.7322,
+        "support": 21565
+      },
+      "Product": {
+        "precision": 0.4791,
+        "recall": 0.3534,
+        "f1": 0.4068,
+        "support": 6231
+      }
+    }
+  },
+  "bilstm": {
+    "model": "2-layer BiLSTM",
+    "test_sentences": 37648,
+    "token_level_entity_micro": {
+      "precision": 0.7843,
+      "recall": 0.78,
+      "f1": 0.7821
+    },
+    "token_level_entity_macro_f1": 0.7571,
+    "strict_span_micro": {
+      "precision": 0.6803,
+      "recall": 0.7107,
+      "f1": 0.6951
+    },
+    "strict_span_macro_f1": 0.6343,
+    "per_class_span": {
+      "Art": {
+        "precision": 0.6332,
+        "recall": 0.6617,
+        "f1": 0.6471,
+        "support": 4064
+      },
+      "Building": {
+        "precision": 0.602,
+        "recall": 0.5646,
+        "f1": 0.5827,
+        "support": 5007
+      },
+      "Event": {
+        "precision": 0.5303,
+        "recall": 0.5451,
+        "f1": 0.5376,
+        "support": 4104
+      },
+      "Location": {
+        "precision": 0.7652,
+        "recall": 0.8097,
+        "f1": 0.7868,
+        "support": 27235
+      },
+      "Organization": {
+        "precision": 0.604,
+        "recall": 0.6213,
+        "f1": 0.6125,
+        "support": 19078
+      },
+      "Other": {
+        "precision": 0.5645,
+        "recall": 0.5474,
+        "f1": 0.5558,
+        "support": 9558
+      },
+      "Person": {
+        "precision": 0.7754,
+        "recall": 0.8604,
+        "f1": 0.8157,
+        "support": 21565
+      },
+      "Product": {
+        "precision": 0.5305,
+        "recall": 0.5421,
+        "f1": 0.5362,
+        "support": 6231
+      }
+    }
+  }
+}

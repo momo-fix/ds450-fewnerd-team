@@ -1,0 +1,200 @@
+{
+  "best_hyperparams": {
+    "embedding_dim": 100,
+    "hidden_dim": 128,
+    "dropout": 0.3,
+    "num_layers": 2
+  },
+  "best_val_f1": 0.7615,
+  "random_seed": 42,
+  "configs": [
+    {
+      "hyperparams": {
+        "embedding_dim": 64,
+        "hidden_dim": 128,
+        "dropout": 0.3,
+        "num_layers": 2
+      },
+      "best_val_f1": 0.7598,
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 0.5168,
+          "val_f1": 0.6444
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.3019,
+          "val_f1": 0.7122
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.2482,
+          "val_f1": 0.7348
+        },
+        {
+          "epoch": 4,
+          "train_loss": 0.2189,
+          "val_f1": 0.7488
+        },
+        {
+          "epoch": 5,
+          "train_loss": 0.1978,
+          "val_f1": 0.7546
+        },
+        {
+          "epoch": 6,
+          "train_loss": 0.181,
+          "val_f1": 0.756
+        },
+        {
+          "epoch": 7,
+          "train_loss": 0.1663,
+          "val_f1": 0.7598
+        },
+        {
+          "epoch": 8,
+          "train_loss": 0.1534,
+          "val_f1": 0.7567
+        },
+        {
+          "epoch": 9,
+          "train_loss": 0.1417,
+          "val_f1": 0.7586
+        },
+        {
+          "epoch": 10,
+          "train_loss": 0.1312,
+          "val_f1": 0.7573
+        }
+      ]
+    },
+    {
+      "hyperparams": {
+        "embedding_dim": 64,
+        "hidden_dim": 128,
+        "dropout": 0.5,
+        "num_layers": 2
+      },
+      "best_val_f1": 0.7605,
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 0.5367,
+          "val_f1": 0.6363
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.3195,
+          "val_f1": 0.7036
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.2644,
+          "val_f1": 0.7306
+        },
+        {
+          "epoch": 4,
+          "train_loss": 0.2349,
+          "val_f1": 0.7448
+        },
+        {
+          "epoch": 5,
+          "train_loss": 0.2144,
+          "val_f1": 0.7512
+        },
+        {
+          "epoch": 6,
+          "train_loss": 0.1994,
+          "val_f1": 0.7539
+        },
+        {
+          "epoch": 7,
+          "train_loss": 0.1856,
+          "val_f1": 0.7578
+        },
+        {
+          "epoch": 8,
+          "train_loss": 0.1733,
+          "val_f1": 0.7605
+        },
+        {
+          "epoch": 9,
+          "train_loss": 0.1631,
+          "val_f1": 0.7605
+        },
+        {
+          "epoch": 10,
+          "train_loss": 0.1527,
+          "val_f1": 0.7595
+        },
+        {
+          "epoch": 11,
+          "train_loss": 0.1439,
+          "val_f1": 0.7589
+        },
+        {
+          "epoch": 12,
+          "train_loss": 0.1354,
+          "val_f1": 0.7553
+        }
+      ]
+    },
+    {
+      "hyperparams": {
+        "embedding_dim": 100,
+        "hidden_dim": 128,
+        "dropout": 0.3,
+        "num_layers": 2
+      },
+      "best_val_f1": 0.7615,
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 0.4807,
+          "val_f1": 0.6725
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.2819,
+          "val_f1": 0.724
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.2326,
+          "val_f1": 0.7468
+        },
+        {
+          "epoch": 4,
+          "train_loss": 0.206,
+          "val_f1": 0.7554
+        },
+        {
+          "epoch": 5,
+          "train_loss": 0.1848,
+          "val_f1": 0.7606
+        },
+        {
+          "epoch": 6,
+          "train_loss": 0.1669,
+          "val_f1": 0.7615
+        },
+        {
+          "epoch": 7,
+          "train_loss": 0.1516,
+          "val_f1": 0.7613
+        },
+        {
+          "epoch": 8,
+          "train_loss": 0.1385,
+          "val_f1": 0.7592
+        },
+        {
+          "epoch": 9,
+          "train_loss": 0.1264,
+          "val_f1": 0.7601
+        }
+      ]
+    }
+  ]
+}

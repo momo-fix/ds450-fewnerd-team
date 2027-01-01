@@ -1,0 +1,12 @@
+{
+  "HMM": {
+    "token_micro_f1": 0.6878,
+    "span_micro_f1": 0.5995,
+    "span_macro_f1": 0.5164
+  },
+  "BiLSTM": {
+    "token_micro_f1": 0.7821,
+    "span_micro_f1": 0.6951,
+    "span_macro_f1": 0.6343
+  }
+}
