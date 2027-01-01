@@ -29,6 +29,28 @@ ENTITY_COLORS = {
 }
 
 
+def tokenize_text(text: str) -> list[str]:
+    """Split text into words and separate punctuation tokens (matches Few-NERD style)."""
+    return re.findall(r"[A-Za-z0-9]+(?:[-'][A-Za-z0-9]+)*|[^\w\s]", text)
+
+
+def repair_bio(tags: list[str]) -> list[str]:
+    """Convert illegal I-X transitions (after O or a different entity type) into B-X."""
+    fixed, prev_label = [], None
+    for tag in tags:
+        if tag == "O":
+            fixed.append("O")
+            prev_label = None
+        else:
+            prefix, label = tag.split("-", 1)
+            if prefix == "I" and prev_label != label:
+                fixed.append(f"B-{label}")
+            else:
+                fixed.append(tag)
+            prev_label = label
+    return fixed
+
+
 def map_token(token: str, token2id: dict) -> int:
     """Map a raw token to an id with the same orthographic UNK buckets used in preprocessing."""
     if token in token2id:
@@ -110,7 +132,8 @@ def predict_bilstm(tokens: list[str], bundle: dict) -> tuple[list[str], list[flo
 
     ids = [map_token(t, bundle["token2id"]) for t in tokens]
     preds, confs = predict(bundle["model"], [ids])
-    return [bundle["id2tag"][i] for i in preds[0]], confs[0]
+    tags = [bundle["id2tag"][i] for i in preds[0]]
+    return repair_bio(tags), confs[0]
 
 
 def to_spans(tags: list[str]) -> list[tuple[str, int, int]]:
@@ -191,7 +214,7 @@ def main() -> None:
         st.warning("The input contains no alphabetic words (only numbers/special characters). Please enter a sentence.")
         return
 
-    tokens = text.split()
+    tokens = tokenize_text(text)
     if len(tokens) > MAX_TOKENS:
         st.info(f"Input has {len(tokens)} tokens; only the first {MAX_TOKENS} are analyzed.")
         tokens = tokens[:MAX_TOKENS]
