@@ -19,5 +19,3 @@ Getting guidance while working on the Streamlit application.
 The implementation, experiments, model training, evaluation, and analysis were carried out by our team. We also checked the code and results ourselves.
 
 The project uses an HMM and a BiLSTM trained on the Few-NERD dataset. We did not use an LLM as part of the actual NER system.
-
-We reviewed the AI suggestions and made our own decisions about what to use in the project.
