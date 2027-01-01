@@ -94,7 +94,12 @@ cross-entropy (padding ignored), Adam (lr=1e-3), batch size 64, up to 15 epochs 
 summary, and a per-token table with confidence (BiLSTM: softmax probability; HMM: forward-backward
 posterior). Empty, non-alphabetic and over-long (>512 tokens) inputs are handled with messages,
 and missing model files show "Model not found. Please run training first."
+## Challenges
 
+- Converting the original entity labels into BIO format.
+- Handling words that were not seen during training.
+- Dealing with class imbalance in the dataset.
+- Selecting the best hyperparameters for the BiLSTM.
 ## Demo Video
 [TO BE ADDED]
 
