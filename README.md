@@ -1,8 +1,12 @@
-# Fine-Grained NER on Few-NERD (DS 450 Course Project)
+# Named Entity Recognition on Few-NERD
 
-**Course:** DS 450 – Natural Language Processing, Jordan University of Science and Technology
-**Team:** Muntasir Ababneh, Mahmoud Allobani, Rashed Hlalat, Firas Mohidat
+DS 450 – Natural Language Processing (JUST)
 
+## Team Members
+- Muntasir Ababneh
+- Mahmoud Allobani
+- Rashed Hlalat
+- Firas Mohidat
 ## Task
 Named Entity Recognition (sequence labeling) on the **Few-NERD** supervised split using the
 8 coarse entity types — Art, Building, Event, Location, Organization, Other, Person, Product —
